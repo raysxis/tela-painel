@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticker Financeiro LED</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #060b14 0%, #0d1626 50%, #060b14 100%);
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-bar {
+      height: 32px;
+      padding: 0 14px;
+      background: linear-gradient(90deg, #0b192c 0%, #122844 50%, #0b192c 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #00e5ff, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon svg {
+      width: 11px;
+      height: 11px;
+      fill: #06101c;
+    }
+
+    .brand-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #00e676;
+      box-shadow: 0 0 8px #00e676;
+    }
+
+    .ticker-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      background-color: #05080f;
+    }
+
+    .trilho {
+      display: inline-flex;
+      align-items: center;
+      animation: rolar 38s linear infinite;
+    }
+
+    .grupo {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 26px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .ativo {
+      color: #94a3b8;
+    }
+
+    .preco {
+      color: #ffffff;
+    }
+
+    .alta {
+      color: #00e676;
+    }
+
+    .baixa {
+      color: #ff5252;
+    }
+
+    .sep {
+      color: #334155;
+      font-size: 20px;
+    }
+
+    @keyframes rolar {
+      0% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 17h3v-7H3v7zm5 0h3V7H8v10zm5 0h3v-4h-3v4zm5 0h3V4h-3v13z"/>
+        </svg>
+      </div>
+      <span class="brand-title">Mercado &amp; Câmbio</span>
+    </div>
+
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      <span>Cotações</span>
+    </div>
+  </div>
+
+  <div class="ticker-area">
+    <div class="trilho">
+      <div class="grupo" id="g1"></div>
+      <div class="grupo" id="g2"></div>
+    </div>
+  </div>
+
+  <script>
+    var itens = {
+      dolar: '<div class="item"><span class="ativo">DÓLAR</span><span class="preco">Carregando...</span></div>',
+      euro: '<div class="item"><span class="ativo">EURO</span><span class="preco">Carregando...</span></div>',
+      btc: '<div class="item"><span class="ativo">BITCOIN</span><span class="preco">Carregando...</span></div>',
+      petr4: '<div class="item"><span class="ativo">PETR4</span><span class="preco">Carregando...</span></div>',
+      vale3: '<div class="item"><span class="ativo">VALE3</span><span class="preco">Carregando...</span></div>',
+      itub4: '<div class="item"><span class="ativo">ITUB4</span><span class="preco">Carregando...</span></div>',
+      bbdc4: '<div class="item"><span class="ativo">BBDC4</span><span class="preco">Carregando...</span></div>'
+    };
+
+    function formatar(nome, valor, pct, casasDecimais) {
+      var casas = typeof casasDecimais === 'number' ? casasDecimais : 2;
+      var v = Number(valor);
+      var p = Number(pct);
+      var txtValor = isNaN(v) ? '--' : 'R$ ' + v.toFixed(casas).replace('.', ',');
+      var classe = p >= 0 ? 'alta' : 'baixa';
+      var sinal = p >= 0 ? '+' : '';
+      var txtPct = isNaN(p) ? '' : '<span class="' + classe + '">(' + sinal + p.toFixed(2).replace('.', ',') + '%)</span>';
+
+      return '<div class="item">' +
+               '<span class="ativo">' + nome + '</span>' +
+               '<span class="preco">' + txtValor + '</span>' +
+               txtPct +
+             '</div>';
+    }
+
+    function render() {
+      var linha =
+        itens.dolar + '<span class="sep">|</span>' +
+        itens.euro + '<span class="sep">|</span>' +
+        itens.btc + '<span class="sep">|</span>' +
+        itens.petr4 + '<span class="sep">|</span>' +
+        itens.vale3 + '<span class="sep">|</span>' +
+        itens.itub4 + '<span class="sep">|</span>' +
+        itens.bbdc4 + '<span class="sep">|</span>';
+
+      document.getElementById('g1').innerHTML = linha;
+      document.getElementById('g2').innerHTML = linha;
+    }
+
+    function atualizar() {
+      var t = new Date().getTime();
+
+      // Moedas e Cripto (Dólar, Euro, Bitcoin)
+      var x1 = new XMLHttpRequest();
+      x1.open('GET', 'https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL?_=' + t, true);
+      x1.onreadystatechange = function () {
+        if (x1.readyState === 4 && x1.status === 200) {
+          try {
+            var d = JSON.parse(x1.responseText);
+            if (d.USDBRL) {
+              itens.dolar = formatar('DÓLAR', d.USDBRL.bid, d.USDBRL.pctChange, 2);
+            }
+            if (d.EURBRL) {
+              itens.euro = formatar('EURO', d.EURBRL.bid, d.EURBRL.pctChange, 2);
+            }
+            if (d.BTCBRL) {
+              itens.btc = formatar('BITCOIN', d.BTCBRL.bid, d.BTCBRL.pctChange, 0);
+            }
+            render();
+          } catch (e) {}
+        }
+      };
+      x1.send();
+
+      // Principais ações da B3 (PETR4, VALE3, ITUB4, BBDC4)
+      var x2 = new XMLHttpRequest();
+      x2.open('GET', 'https://brapi.dev/api/quote/PETR4,VALE3,ITUB4,BBDC4?_=' + t, true);
+      x2.onreadystatechange = function () {
+        if (x2.readyState === 4 && x2.status === 200) {
+          try {
+            var a = JSON.parse(x2.responseText);
+            if (a.results) {
+              for (var i = 0; i < a.results.length; i++) {
+                var r = a.results[i];
+                if (r.symbol === 'PETR4') {
+                  itens.petr4 = formatar('PETR4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
+                }
+                if (r.symbol === 'VALE3') {
+                  itens.vale3 = formatar('VALE3', r.regularMarketPrice, r.regularMarketChangePercent, 2);
+                }
+                if (r.symbol === 'ITUB4') {
+                  itens.itub4 = formatar('ITUB4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
+                }
+                if (r.symbol === 'BBDC4') {
+                  itens.bbdc4 = formatar('BBDC4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
+                }
+              }
+              render();
+            }
+          } catch (e) {}
+        }
+      };
+      x2.send();
+    }
+
+    render();
+    atualizar();
+    setInterval(atualizar, 60000);
+  </script>
+</body>
+</html>
