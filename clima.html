@@ -5,15 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Widget Clima LED</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
-      width: 100%;
-      height: 100%;
+      width: 100%; height: 100%;
       background: #060b14;
       color: #ffffff;
       font-family: Arial, Helvetica, sans-serif;
@@ -21,7 +15,6 @@
       display: flex;
       flex-direction: column;
     }
-
     .header-bar {
       height: 30px;
       padding: 0 14px;
@@ -32,152 +25,65 @@
       justify-content: space-between;
       flex-shrink: 0;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; }
     .brand-icon {
-      width: 16px;
-      height: 16px;
-      border-radius: 4px;
+      width: 16px; height: 16px; border-radius: 4px;
       background: linear-gradient(135deg, #38bdf8, #0284c7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
     }
-
-    .brand-icon svg {
-      width: 11px;
-      height: 11px;
-      fill: #04101f;
-    }
-
+    .brand-icon svg { width: 11px; height: 11px; fill: #04101f; }
     .brand-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: #f1f5f9;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 1.2px; text-transform: uppercase; color: #f1f5f9;
     }
-
     .status-area {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: #94a3b8;
-      text-transform: uppercase;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+      color: #94a3b8; text-transform: uppercase;
     }
-
-    .live-badge {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      color: #38bdf8;
-    }
-
+    .live-badge { display: flex; align-items: center; gap: 5px; color: #38bdf8; }
     .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: #38bdf8;
-      box-shadow: 0 0 8px #38bdf8;
+      width: 7px; height: 7px; border-radius: 50%;
+      background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8;
     }
-
     .ticker-area {
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      white-space: nowrap;
+      flex: 1; width: 100%; display: flex; align-items: center;
+      overflow: hidden; white-space: nowrap;
       background: radial-gradient(circle at 50% 50%, #0b1526 0%, #050911 100%);
     }
-
     .trilho {
-      display: inline-flex;
-      align-items: center;
+      display: inline-flex; align-items: center;
       animation: rolar 42s linear infinite;
-      will-change: transform;
     }
-
-    .grupo {
-      display: inline-flex;
-      align-items: center;
-    }
-
+    .grupo { display: inline-flex; align-items: center; }
     .card {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px;
-      margin: 0 10px;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 14px; margin: 0 10px;
       border-radius: 8px;
       background: rgba(15, 29, 51, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.22);
     }
-
     .icone-clima {
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 24px; height: 24px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-
-    .icone-clima svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .info-local {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 7px;
-    }
-
+    .icone-clima svg { width: 22px; height: 22px; }
+    .info-local { display: inline-flex; align-items: baseline; gap: 7px; }
     .regiao {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      padding: 2px 6px; border-radius: 4px;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
       text-transform: uppercase;
     }
-
-    .cidade {
-      font-size: 20px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .temp {
-      font-size: 22px;
-      font-weight: 800;
-      padding: 0 4px;
-    }
-
+    .cidade { font-size: 20px; font-weight: 700; color: #f8fafc; }
+    .temp { font-size: 22px; font-weight: 800; padding: 0 4px; }
     .temp-quente { color: #fb923c; }
     .temp-ameno  { color: #38bdf8; }
     .temp-frio   { color: #60a5fa; }
-
-    .condicao {
-      font-size: 16px;
-      font-weight: 600;
-      color: #94a3b8;
-    }
-
+    .condicao { font-size: 16px; font-weight: 600; color: #94a3b8; }
     @keyframes rolar {
-      0%   { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
+      0%   { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
     }
   </style>
 </head>
@@ -194,7 +100,7 @@
     </div>
 
     <div class="status-area">
-      <span id="ultima-att">SEM DADOS</span>
+      <span id="ultima-att">CARREGANDO...</span>
       <div class="live-badge">
         <span class="live-dot"></span>
         <span>Clima</span>
@@ -216,14 +122,13 @@
     var ICONE_CHUVA = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 15h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 8.2 3.5 3.5 0 0 0 7 15z" fill="#94a3b8"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>';
     var ICONE_RAIO = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 14.5h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 7.7 3.5 3.5 0 0 0 7 14.5z" fill="#64748b"/><path d="M13 13l-2.5 4.5h2.5L11.5 22l4.5-5.5h-2.5L13 13z" fill="#facc15"/></svg>';
 
-    var LOCAIS_PADRAO = [
-      { regiao: 'SUDESTE',      cidade: 'São Paulo',      lat: -23.5505, lon: -46.6333, temp: null, codigo: 0 },
-      { regiao: 'SUDESTE',      cidade: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729, temp: null, codigo: 0 },
-      { regiao: 'CENTRO-OESTE', cidade: 'Brasília',       lat: -15.7942, lon: -47.8822, temp: null, codigo: 0 },
-      { regiao: 'NORDESTE',     cidade: 'Salvador',       lat: -12.9714, lon: -38.5014, temp: null, codigo: 0 },
-      { regiao: 'NORTE',        cidade: 'Manaus',         lat: -3.1190,  lon: -60.0217, temp: null, codigo: 0 },
-      { regiao: 'SUL',          cidade: 'Porto Alegre',   lat: -30.0346, lon: -51.2177, temp: null, codigo: 0 }
-    ];
+    function formatarHoraLocal() {
+      var d = new Date();
+      var h = ('0' + d.getHours()).slice(-2);
+      var m = ('0' + d.getMinutes()).slice(-2);
+      var s = ('0' + d.getSeconds()).slice(-2);
+      return h + ':' + m + ':' + s;
+    }
 
     function infoClima(codigo) {
       var c = Number(codigo);
@@ -245,109 +150,46 @@
     }
 
     function montarCard(c) {
-      var temTemp = c.temp !== null && c.temp !== undefined && !isNaN(Number(c.temp));
-      var t = temTemp ? Math.round(Number(c.temp)) : '--';
+      var t = Math.round(Number(c.temp));
       var meta = infoClima(c.codigo);
-      var clsTemp = temTemp ? classeTemp(t) : 'temp-ameno';
-      var txtCond = temTemp ? meta.texto : 'Aguardando JSON';
-
       return '<div class="card">' +
                '<span class="icone-clima">' + meta.icone + '</span>' +
                '<div class="info-local">' +
                  '<span class="regiao">' + c.regiao + '</span>' +
                  '<span class="cidade">' + c.cidade + '</span>' +
-                 '<span class="temp ' + clsTemp + '">' + t + '°C</span>' +
-                 '<span class="condicao">' + txtCond + '</span>' +
+                 '<span class="temp ' + classeTemp(t) + '">' + t + '°C</span>' +
+                 '<span class="condicao">' + meta.texto + '</span>' +
                '</div>' +
              '</div>';
     }
 
-    function desenharLista(lista, attTexto) {
-      var html = '';
-      for (var i = 0; i < lista.length; i++) {
-        html += montarCard(lista[i]);
-      }
-      var g1 = document.getElementById('g1');
-      var g2 = document.getElementById('g2');
-      if (g1 && g2) {
-        g1.innerHTML = html;
-        g2.innerHTML = html;
-      }
-      var elAtt = document.getElementById('ultima-att');
-      if (elAtt && attTexto) {
-        elAtt.innerHTML = 'ATT ' + attTexto;
-      }
-    }
-
-    function buscarDiretoOpenMeteo() {
-      var cidadesAtualizadas = [];
-      var prontas = 0;
-
-      for (var i = 0; i < LOCAIS_PADRAO.length; i++) {
-        (function(loc) {
-          var xhr = new XMLHttpRequest();
-          var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon + '&current_weather=true&_=' + new Date().getTime();
-          xhr.open('GET', url, true);
-          xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4) {
-              prontas++;
-              if (xhr.status === 200) {
-                try {
-                  var d = JSON.parse(xhr.responseText);
-                  if (d.current_weather && typeof d.current_weather.temperature !== 'undefined') {
-                    cidadesAtualizadas.push({
-                      regiao: loc.regiao,
-                      cidade: loc.cidade,
-                      temp: d.current_weather.temperature,
-                      codigo: d.current_weather.weathercode || 0
-                    });
-                  }
-                } catch (e) {}
-              }
-              if (prontas === LOCAIS_PADRAO.length && cidadesAtualizadas.length > 0) {
-                var agora = new Date();
-                var h = ('0' + agora.getHours()).slice(-2);
-                var m = ('0' + agora.getMinutes()).slice(-2);
-                var s = ('0' + agora.getSeconds()).slice(-2);
-                desenharLista(cidadesAtualizadas, h + ':' + m + ':' + s + ' (DIR)');
-              }
-            }
-          };
-          xhr.send();
-        })(LOCAIS_PADRAO[i]);
-      }
-    }
-
-    function carregarClimaJson() {
+    function carregarClima() {
       var xhr = new XMLHttpRequest();
       xhr.open('GET', 'clima.json?_=' + new Date().getTime(), true);
       xhr.onreadystatechange = function () {
-        if (xhr.readyState === 4) {
-          if (xhr.status === 200) {
-            try {
-              var dados = JSON.parse(xhr.responseText);
-              if (dados.cidades && dados.cidades.length > 0) {
-                desenharLista(dados.cidades, dados.atualizado || 'OK');
-              } else {
-                desenharLista(LOCAIS_PADRAO, 'JSON VAZIO');
-                buscarDiretoOpenMeteo();
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            var dados = JSON.parse(xhr.responseText);
+            if (dados.cidades && dados.cidades.length > 0) {
+              var html = '';
+              for (var i = 0; i < dados.cidades.length; i++) {
+                html += montarCard(dados.cidades[i]);
               }
-            } catch (e) {
-              desenharLista(LOCAIS_PADRAO, 'ERRO JSON');
-              buscarDiretoOpenMeteo();
+              document.getElementById('g1').innerHTML = html;
+              document.getElementById('g2').innerHTML = html;
             }
-          } else {
-            desenharLista(LOCAIS_PADRAO, 'HTTP ' + xhr.status);
-            buscarDiretoOpenMeteo();
-          }
+            var elAtt = document.getElementById('ultima-att');
+            if (elAtt) {
+              elAtt.innerHTML = 'ATT ' + (dados.atualizado ? dados.atualizado : formatarHoraLocal());
+            }
+          } catch (e) {}
         }
       };
       xhr.send();
     }
 
-    desenharLista(LOCAIS_PADRAO, 'CARREGANDO...');
-    carregarClimaJson();
-    setInterval(carregarClimaJson, 60000);
+    carregarClima();
+    setInterval(carregarClima, 120000);
   </script>
 </body>
 </html>
