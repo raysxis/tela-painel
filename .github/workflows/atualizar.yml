@@ -2,7 +2,7 @@ name: Atualizar Cotacoes
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,10 +18,12 @@ jobs:
         run: |
           python3 -c "
           import urllib.request, json, datetime
+          from zoneinfo import ZoneInfo
 
-          dados = {'atualizado': datetime.datetime.now().strftime('%H:%M:%S'), 'itens': []}
+          fuso_br = ZoneInfo('America/Sao_Paulo')
+          dados = {'atualizado': datetime.datetime.now(fuso_br).strftime('%H:%M:%S'), 'itens': []}
 
-          # 1. Dolar, Euro e Bitcoin (AwesomeAPI direto do servidor)
+          # 1. Dolar, Euro e Bitcoin (AwesomeAPI)
           try:
               req = urllib.request.Request('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL', headers={'User-Agent': 'Mozilla/5.0'})
               res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
@@ -37,7 +39,7 @@ jobs:
           except Exception as e:
               pass
 
-          # 2. Acoes B3 (Yahoo Finance direto do servidor)
+          # 2. Acoes B3 (Yahoo Finance)
           acoes = [('PETR4.SA', 'PETR4'), ('VALE3.SA', 'VALE3'), ('ITUB4.SA', 'ITUB4'), ('BBDC4.SA', 'BBDC4')]
           for ticker, nome in acoes:
               try:
