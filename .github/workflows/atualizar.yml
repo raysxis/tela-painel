@@ -1,0 +1,69 @@
+name: Atualizar Cotacoes
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Buscar cotacoes e salvar JSON
+        run: |
+          python3 -c "
+          import urllib.request, json, datetime
+
+          dados = {'atualizado': datetime.datetime.now().strftime('%H:%M:%S'), 'itens': []}
+
+          # 1. Dolar, Euro e Bitcoin (AwesomeAPI direto do servidor)
+          try:
+              req = urllib.request.Request('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL', headers={'User-Agent': 'Mozilla/5.0'})
+              res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+              mapa = [('USDBRL', 'DÓLAR', 2), ('EURBRL', 'EURO', 2), ('BTCBRL', 'BITCOIN', 0)]
+              for chave, nome, casas in mapa:
+                  if chave in res:
+                      dados['itens'].append({
+                          'nome': nome,
+                          'valor': round(float(res[chave]['bid']), casas),
+                          'pct': round(float(res[chave]['pctChange']), 2),
+                          'casas': casas
+                      })
+          except Exception as e:
+              pass
+
+          # 2. Acoes B3 (Yahoo Finance direto do servidor)
+          acoes = [('PETR4.SA', 'PETR4'), ('VALE3.SA', 'VALE3'), ('ITUB4.SA', 'ITUB4'), ('BBDC4.SA', 'BBDC4')]
+          for ticker, nome in acoes:
+              try:
+                  url = f'https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?interval=1d&range=2d'
+                  req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+                  res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+                  meta = res['chart']['result'][0]['meta']
+                  preco = float(meta['regularMarketPrice'])
+                  fech_ant = float(meta['chartPreviousClose'])
+                  pct = ((preco - fech_ant) / fech_ant) * 100 if fech_ant else 0
+                  dados['itens'].append({
+                      'nome': nome,
+                      'valor': round(preco, 2),
+                      'pct': round(pct, 2),
+                      'casas': 2
+                  })
+              except Exception as e:
+                  pass
+
+          with open('cotacoes.json', 'w', encoding='utf-8') as f:
+              json.dump(dados, f, ensure_ascii=False, indent=2)
+          "
+
+      - name: Salvar no repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add cotacoes.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Atualiza cotacoes" && git push)
