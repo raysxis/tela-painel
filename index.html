@@ -35,7 +35,7 @@
       width: 16px;
       height: 16px;
       border-radius: 4px;
-      background: linear-gradient(135deg, #00e5ff, #0284c7);
+      background: #00e5ff;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -67,7 +67,6 @@
       height: 7px;
       border-radius: 50%;
       background-color: #00e676;
-      box-shadow: 0 0 8px #00e676;
     }
     .ticker-area {
       flex: 1;
@@ -76,12 +75,14 @@
       align-items: center;
       overflow: hidden;
       white-space: nowrap;
-      background: radial-gradient(circle at 50% 50%, #0b1526 0%, #050911 100%);
+      background: #050911;
     }
     .trilho {
       display: inline-flex;
       align-items: center;
-      animation: rolar 38s linear infinite;
+      animation: rolar var(--duracao, 40s) linear infinite;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
     }
     .grupo {
       display: inline-flex;
@@ -94,7 +95,7 @@
       padding: 6px 14px;
       margin: 0 10px;
       border-radius: 8px;
-      background: rgba(15, 29, 51, 0.85);
+      background: #0f1d33;
       border: 1px solid rgba(56, 189, 248, 0.22);
     }
     .ativo {
@@ -119,8 +120,8 @@
       color: #ff5252;
     }
     @keyframes rolar {
-      0%   { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
   </style>
 </head>
@@ -142,13 +143,16 @@
   </div>
 
   <div class="ticker-area">
-    <div class="trilho">
+    <div class="trilho" id="trilho">
       <div class="grupo" id="g1"></div>
       <div class="grupo" id="g2"></div>
     </div>
   </div>
 
   <script>
+    var VELOCIDADE_PX_POR_SEG = 65;
+    var ultimoHtml = '';
+
     function formatarItem(it) {
       var casas = typeof it.casas === 'number' ? it.casas : 2;
       var v = Number(it.valor);
@@ -165,6 +169,18 @@
              '</div>';
     }
 
+    function sincronizarVelocidade() {
+      var g1 = document.getElementById('g1');
+      var trilho = document.getElementById('trilho');
+      if (g1 && trilho) {
+        var larguraGrupo = g1.getBoundingClientRect().width;
+        if (larguraGrupo > 0) {
+          var segundos = Math.max(15, larguraGrupo / VELOCIDADE_PX_POR_SEG);
+          trilho.style.setProperty('--duracao', segundos.toFixed(2) + 's');
+        }
+      }
+    }
+
     function carregarCotacoes() {
       var xhr = new XMLHttpRequest();
       xhr.open('GET', 'cotacoes.json?_=' + new Date().getTime(), true);
@@ -177,8 +193,12 @@
               for (var i = 0; i < dados.itens.length; i++) {
                 linha += formatarItem(dados.itens[i]);
               }
-              document.getElementById('g1').innerHTML = linha;
-              document.getElementById('g2').innerHTML = linha;
+              if (linha !== ultimoHtml) {
+                ultimoHtml = linha;
+                document.getElementById('g1').innerHTML = linha;
+                document.getElementById('g2').innerHTML = linha;
+                sincronizarVelocidade();
+              }
             }
           } catch (e) {}
         }
@@ -186,8 +206,9 @@
       xhr.send();
     }
 
+    window.addEventListener('resize', sincronizarVelocidade);
     carregarCotacoes();
-    setInterval(carregarCotacoes, 120000);
+    setInterval(carregarCotacoes, 180000);
   </script>
 </body>
 </html>
