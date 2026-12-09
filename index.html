@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cotações LED — Teste TradingView</title>
+  <title>Cotações LED</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
@@ -69,16 +69,58 @@
       background-color: #00e676;
       box-shadow: 0 0 8px #00e676;
     }
-    .widget-area {
+    .ticker-area {
       flex: 1;
       width: 100%;
       display: flex;
       align-items: center;
-      background: #05080f;
       overflow: hidden;
+      white-space: nowrap;
+      background: radial-gradient(circle at 50% 50%, #0b1526 0%, #050911 100%);
     }
-    .tradingview-widget-container {
-      width: 100%;
+    .trilho {
+      display: inline-flex;
+      align-items: center;
+      animation: rolar 38s linear infinite;
+    }
+    .grupo {
+      display: inline-flex;
+      align-items: center;
+    }
+    .card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      margin: 0 10px;
+      border-radius: 8px;
+      background: rgba(15, 29, 51, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+    .ativo {
+      font-size: 18px;
+      font-weight: 800;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+    }
+    .preco {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .alta {
+      font-size: 18px;
+      font-weight: 700;
+      color: #00e676;
+    }
+    .baixa {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ff5252;
+    }
+    @keyframes rolar {
+      0%   { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
     }
   </style>
 </head>
@@ -90,37 +132,62 @@
           <path d="M3 17h3v-7H3v7zm5 0h3V7H8v10zm5 0h3v-4h-3v4zm5 0h3V4h-3v13z"/>
         </svg>
       </div>
-      <span class="brand-title">Mercado &amp; Câmbio — TradingView</span>
+      <span class="brand-title">Mercado &amp; Câmbio</span>
     </div>
 
     <div class="live-badge">
       <span class="live-dot"></span>
-      <span>Teste TV</span>
+      <span>Tempo Real</span>
     </div>
   </div>
 
-  <div class="widget-area">
-    <div class="tradingview-widget-container">
-      <div class="tradingview-widget-container__widget"></div>
-      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-      {
-        "symbols": [
-          { "proName": "FX_IDC:USDBRL", "title": "Dólar" },
-          { "proName": "FX_IDC:EURBRL", "title": "Euro" },
-          { "proName": "BITSTAMP:BTCUSD", "title": "Bitcoin" },
-          { "proName": "BMFBOVESPA:PETR4", "title": "PETR4" },
-          { "proName": "BMFBOVESPA:VALE3", "title": "VALE3" },
-          { "proName": "BMFBOVESPA:ITUB4", "title": "ITUB4" },
-          { "proName": "BMFBOVESPA:BBDC4", "title": "BBDC4" }
-        ],
-        "showSymbolLogo": true,
-        "colorTheme": "dark",
-        "isTransparent": true,
-        "displayMode": "adaptive",
-        "locale": "br"
-      }
-      </script>
+  <div class="ticker-area">
+    <div class="trilho">
+      <div class="grupo" id="g1"></div>
+      <div class="grupo" id="g2"></div>
     </div>
   </div>
+
+  <script>
+    function formatarItem(it) {
+      var casas = typeof it.casas === 'number' ? it.casas : 2;
+      var v = Number(it.valor);
+      var p = Number(it.pct);
+      var txtValor = isNaN(v) ? '--' : 'R$ ' + v.toFixed(casas).replace('.', ',');
+      var classe = p >= 0 ? 'alta' : 'baixa';
+      var sinal = p >= 0 ? '+' : '';
+      var txtPct = isNaN(p) ? '' : '<span class="' + classe + '">' + sinal + p.toFixed(2).replace('.', ',') + '%</span>';
+
+      return '<div class="card">' +
+               '<span class="ativo">' + it.nome + '</span>' +
+               '<span class="preco">' + txtValor + '</span>' +
+               txtPct +
+             '</div>';
+    }
+
+    function carregarCotacoes() {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', 'cotacoes.json?_=' + new Date().getTime(), true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            var dados = JSON.parse(xhr.responseText);
+            if (dados.itens && dados.itens.length > 0) {
+              var linha = '';
+              for (var i = 0; i < dados.itens.length; i++) {
+                linha += formatarItem(dados.itens[i]);
+              }
+              document.getElementById('g1').innerHTML = linha;
+              document.getElementById('g2').innerHTML = linha;
+            }
+          } catch (e) {}
+        }
+      };
+      xhr.send();
+    }
+
+    carregarCotacoes();
+    setInterval(carregarCotacoes, 120000);
+  </script>
 </body>
 </html>
