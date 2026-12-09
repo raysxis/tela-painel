@@ -5,15 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cotações LED</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
-      width: 100%;
-      height: 100%;
+      width: 100%; height: 100%;
       background: linear-gradient(90deg, #060b14 0%, #0d1626 50%, #060b14 100%);
       color: #ffffff;
       font-family: Arial, Helvetica, sans-serif;
@@ -21,7 +15,6 @@
       display: flex;
       flex-direction: column;
     }
-
     .header-bar {
       height: 32px;
       padding: 0 14px;
@@ -32,126 +25,49 @@
       justify-content: space-between;
       flex-shrink: 0;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; }
     .brand-icon {
-      width: 16px;
-      height: 16px;
-      border-radius: 4px;
+      width: 16px; height: 16px; border-radius: 4px;
       background: linear-gradient(135deg, #00e5ff, #0284c7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
     }
-
-    .brand-icon svg {
-      width: 11px;
-      height: 11px;
-      fill: #06101c;
-    }
-
+    .brand-icon svg { width: 11px; height: 11px; fill: #06101c; }
     .brand-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: #e2e8f0;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 1.2px; text-transform: uppercase; color: #e2e8f0;
     }
-
     .status-area {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: #94a3b8;
-      text-transform: uppercase;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+      color: #94a3b8; text-transform: uppercase;
     }
-
-    .live-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: #38bdf8;
-    }
-
+    .live-badge { display: flex; align-items: center; gap: 6px; color: #38bdf8; }
     .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: #00e676;
-      box-shadow: 0 0 8px #00e676;
+      width: 7px; height: 7px; border-radius: 50%;
+      background-color: #00e676; box-shadow: 0 0 8px #00e676;
     }
-
     .ticker-area {
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      white-space: nowrap;
-      background-color: #05080f;
+      flex: 1; width: 100%; display: flex; align-items: center;
+      overflow: hidden; white-space: nowrap; background-color: #05080f;
     }
-
     .trilho {
-      display: inline-flex;
-      align-items: center;
-      animation: rolar 38s linear infinite;
+      display: inline-flex; align-items: center;
+      animation: rolar 32s linear infinite;
     }
-
-    .grupo {
-      display: inline-flex;
-      align-items: center;
-    }
-
+    .grupo { display: inline-flex; align-items: center; }
     .item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0 26px;
-      font-size: 22px;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 8px;
+      margin: 0 26px; font-size: 22px; font-weight: 700;
     }
-
-    .ativo {
-      color: #cbd5e1;
-    }
-
-    .preco {
-      color: #ffffff;
-    }
-
-    .alta {
-      color: #00e676;
-    }
-
-    .baixa {
-      color: #ff5252;
-    }
-
-    .aviso {
-      color: #facc15;
-      font-size: 18px;
-    }
-
-    .sep {
-      color: #334155;
-      font-size: 20px;
-    }
-
+    .ativo { color: #94a3b8; }
+    .preco { color: #ffffff; }
+    .alta { color: #00e676; }
+    .baixa { color: #ff5252; }
+    .aviso { color: #facc15; font-size: 17px; }
+    .sep { color: #334155; font-size: 20px; }
     @keyframes rolar {
-      0% {
-        transform: translateX(0%);
-      }
-      100% {
-        transform: translateX(-50%);
-      }
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
     }
   </style>
 </head>
@@ -184,13 +100,9 @@
 
   <script>
     var cotacoes = {
-      dolar: '<div class="item"><span class="ativo">DÓLAR</span><span class="aviso">Sincronizando...</span></div>',
-      euro:  '<div class="item"><span class="ativo">EURO</span><span class="aviso">Sincronizando...</span></div>',
-      btc:   '<div class="item"><span class="ativo">BITCOIN</span><span class="aviso">Sincronizando...</span></div>',
-      petr4: '<div class="item"><span class="ativo">PETR4</span><span class="aviso">Sincronizando...</span></div>',
-      vale3: '<div class="item"><span class="ativo">VALE3</span><span class="aviso">Sincronizando...</span></div>',
-      itub4: '<div class="item"><span class="ativo">ITUB4</span><span class="aviso">Sincronizando...</span></div>',
-      bbdc4: '<div class="item"><span class="ativo">BBDC4</span><span class="aviso">Sincronizando...</span></div>'
+      dolar: '<div class="item"><span class="ativo">DÓLAR</span><span class="aviso">Buscando...</span></div>',
+      euro:  '<div class="item"><span class="ativo">EURO</span><span class="aviso">Buscando...</span></div>',
+      btc:   '<div class="item"><span class="ativo">BITCOIN</span><span class="aviso">Buscando...</span></div>'
     };
 
     function marcarAtualizacao() {
@@ -199,40 +111,30 @@
       var m = ('0' + agora.getMinutes()).slice(-2);
       var s = ('0' + agora.getSeconds()).slice(-2);
       var el = document.getElementById('ultima-att');
-      if (el) {
-        el.innerHTML = 'ATT ' + h + ':' + m + ':' + s;
-      }
+      if (el) el.innerHTML = 'ATT ' + h + ':' + m + ':' + s;
     }
 
-    function formatarCotacao(nome, valor, pct, casasDecimais) {
-      var casas = typeof casasDecimais === 'number' ? casasDecimais : 2;
+    function montarItem(nome, valor, pct, casas) {
       var v = Number(valor);
       var p = Number(pct);
       if (isNaN(v)) {
         return '<div class="item"><span class="ativo">' + nome + '</span><span class="aviso">Indisponível</span></div>';
       }
-      var txtValor = 'R$ ' + v.toFixed(casas).replace('.', ',');
-      var classe = p >= 0 ? 'alta' : 'baixa';
-      var sinal = p >= 0 ? '+' : '';
-      var txtPct = isNaN(p) ? '' : '<span class="' + classe + '">(' + sinal + p.toFixed(2).replace('.', ',') + '%)</span>';
-
-      return '<div class="item">' +
-               '<span class="ativo">' + nome + '</span>' +
-               '<span class="preco">' + txtValor + '</span>' +
-               txtPct +
-             '</div>';
+      var txt = 'R$ ' + v.toFixed(casas).replace('.', ',');
+      var pctHtml = '';
+      if (!isNaN(p)) {
+        var cls = p >= 0 ? 'alta' : 'baixa';
+        var sgn = p >= 0 ? '+' : '';
+        pctHtml = ' <span class="' + cls + '">(' + sgn + p.toFixed(2).replace('.', ',') + '%)</span>';
+      }
+      return '<div class="item"><span class="ativo">' + nome + '</span><span class="preco">' + txt + '</span>' + pctHtml + '</div>';
     }
 
     function render() {
       var linha =
         cotacoes.dolar + '<span class="sep">|</span>' +
         cotacoes.euro + '<span class="sep">|</span>' +
-        cotacoes.btc + '<span class="sep">|</span>' +
-        cotacoes.petr4 + '<span class="sep">|</span>' +
-        cotacoes.vale3 + '<span class="sep">|</span>' +
-        cotacoes.itub4 + '<span class="sep">|</span>' +
-        cotacoes.bbdc4 + '<span class="sep">|</span>';
-
+        cotacoes.btc + '<span class="sep">|</span>';
       var g1 = document.getElementById('g1');
       var g2 = document.getElementById('g2');
       if (g1 && g2) {
@@ -241,54 +143,79 @@
       }
     }
 
-    function atualizarMoedas(ts) {
-      var x1 = new XMLHttpRequest();
-      x1.timeout = 10000;
-      x1.open('GET', 'https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL?_=' + ts, true);
-      x1.onreadystatechange = function () {
-        if (x1.readyState === 4 && x1.status === 200) {
-          try {
-            var d = JSON.parse(x1.responseText);
-            if (d.USDBRL) cotacoes.dolar = formatarCotacao('DÓLAR', d.USDBRL.bid, d.USDBRL.pctChange, 2);
-            if (d.EURBRL) cotacoes.euro  = formatarCotacao('EURO', d.EURBRL.bid, d.EURBRL.pctChange, 2);
-            if (d.BTCBRL) cotacoes.btc   = formatarCotacao('BITCOIN', d.BTCBRL.bid, d.BTCBRL.pctChange, 0);
-            marcarAtualizacao();
+    function buscarCambio() {
+      var xhr = new XMLHttpRequest();
+      xhr.timeout = 8000;
+      xhr.open('GET', 'https://api.frankfurter.app/latest?from=USD&to=BRL', true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            try {
+              var d = JSON.parse(xhr.responseText);
+              if (d.rates && d.rates.BRL) {
+                cotacoes.dolar = montarItem('DÓLAR', d.rates.BRL, NaN, 2);
+                marcarAtualizacao();
+                render();
+              }
+            } catch (e) {}
+          } else {
+            cotacoes.dolar = montarItem('DÓLAR', NaN, NaN, 2);
             render();
-          } catch (e) {}
+          }
         }
       };
-      x1.send();
+      xhr.send();
+
+      var xhrEur = new XMLHttpRequest();
+      xhrEur.timeout = 8000;
+      xhrEur.open('GET', 'https://api.frankfurter.app/latest?from=EUR&to=BRL', true);
+      xhrEur.onreadystatechange = function () {
+        if (xhrEur.readyState === 4) {
+          if (xhrEur.status === 200) {
+            try {
+              var eData = JSON.parse(xhrEur.responseText);
+              if (eData.rates && eData.rates.BRL) {
+                cotacoes.euro = montarItem('EURO', eData.rates.BRL, NaN, 2);
+                marcarAtualizacao();
+                render();
+              }
+            } catch (err) {}
+          } else {
+            cotacoes.euro = montarItem('EURO', NaN, NaN, 2);
+            render();
+          }
+        }
+      };
+      xhrEur.send();
     }
 
-    function atualizarAcoes(ts) {
-      var x2 = new XMLHttpRequest();
-      x2.timeout = 10000;
-      x2.open('GET', 'https://brapi.dev/api/quote/PETR4,VALE3,ITUB4,BBDC4?_=' + ts, true);
-      x2.onreadystatechange = function () {
-        if (x2.readyState === 4 && x2.status === 200) {
-          try {
-            var a = JSON.parse(x2.responseText);
-            if (a.results && a.results.length > 0) {
-              for (var i = 0; i < a.results.length; i++) {
-                var r = a.results[i];
-                if (r.symbol === 'PETR4') cotacoes.petr4 = formatarCotacao('PETR4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
-                if (r.symbol === 'VALE3') cotacoes.vale3 = formatarCotacao('VALE3', r.regularMarketPrice, r.regularMarketChangePercent, 2);
-                if (r.symbol === 'ITUB4') cotacoes.itub4 = formatarCotacao('ITUB4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
-                if (r.symbol === 'BBDC4') cotacoes.bbdc4 = formatarCotacao('BBDC4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
+    function buscarBitcoin() {
+      var xhr = new XMLHttpRequest();
+      xhr.timeout = 8000;
+      xhr.open('GET', 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=brl&include_24hr_change=true', true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            try {
+              var b = JSON.parse(xhr.responseText);
+              if (b.bitcoin && typeof b.bitcoin.brl !== 'undefined') {
+                cotacoes.btc = montarItem('BITCOIN', b.bitcoin.brl, b.bitcoin.brl_24h_change, 0);
+                marcarAtualizacao();
+                render();
               }
-              marcarAtualizacao();
-              render();
-            }
-          } catch (e) {}
+            } catch (e) {}
+          } else {
+            cotacoes.btc = montarItem('BITCOIN', NaN, NaN, 0);
+            render();
+          }
         }
       };
-      x2.send();
+      xhr.send();
     }
 
     function atualizarTudo() {
-      var ts = new Date().getTime();
-      atualizarMoedas(ts);
-      atualizarAcoes(ts);
+      buscarCambio();
+      buscarBitcoin();
     }
 
     render();
