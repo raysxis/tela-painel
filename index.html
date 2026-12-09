@@ -157,7 +157,8 @@
       var casas = typeof it.casas === 'number' ? it.casas : 2;
       var v = Number(it.valor);
       var p = Number(it.pct);
-      var txtValor = isNaN(v) ? '--' : 'R$ ' + v.toFixed(casas).replace('.', ',');
+      var prefixo = typeof it.prefixo === 'string' ? it.prefixo : 'R$ ';
+      var txtValor = isNaN(v) ? '--' : prefixo + v.toFixed(casas).replace('.', ',');
       var classe = p >= 0 ? 'alta' : 'baixa';
       var sinal = p >= 0 ? '+' : '';
       var txtPct = isNaN(p) ? '' : '<span class="' + classe + '">' + sinal + p.toFixed(2).replace('.', ',') + '%</span>';
