@@ -1,4 +1,4 @@
-name: Atualizar Cotacoes
+name: Atualizar Dados LED
 
 on:
   schedule:
@@ -14,34 +14,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Buscar cotacoes e salvar JSON
+      - name: Buscar cotacoes e clima
         run: |
           python3 -c "
           import urllib.request, json, datetime
           from zoneinfo import ZoneInfo
 
           fuso_br = ZoneInfo('America/Sao_Paulo')
-          dados = {'atualizado': datetime.datetime.now(fuso_br).strftime('%H:%M:%S'), 'itens': []}
+          agora_str = datetime.datetime.now(fuso_br).strftime('%H:%M:%S')
 
-          # 1. Dolar, Euro e Bitcoin (AwesomeAPI)
+          # --- 1. COTACOES ---
+          dados_cot = {'atualizado': agora_str, 'itens': []}
           try:
               req = urllib.request.Request('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL', headers={'User-Agent': 'Mozilla/5.0'})
               res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
-              mapa = [('USDBRL', 'DÓLAR', 2), ('EURBRL', 'EURO', 2), ('BTCBRL', 'BITCOIN', 0)]
-              for chave, nome, casas in mapa:
+              for chave, nome, casas in [('USDBRL', 'DÓLAR', 2), ('EURBRL', 'EURO', 2), ('BTCBRL', 'BITCOIN', 0)]:
                   if chave in res:
-                      dados['itens'].append({
+                      dados_cot['itens'].append({
                           'nome': nome,
                           'valor': round(float(res[chave]['bid']), casas),
                           'pct': round(float(res[chave]['pctChange']), 2),
                           'casas': casas
                       })
-          except Exception as e:
+          except Exception:
               pass
 
-          # 2. Acoes B3 (Yahoo Finance)
-          acoes = [('PETR4.SA', 'PETR4'), ('VALE3.SA', 'VALE3'), ('ITUB4.SA', 'ITUB4'), ('BBDC4.SA', 'BBDC4')]
-          for ticker, nome in acoes:
+          for ticker, nome in [('PETR4.SA', 'PETR4'), ('VALE3.SA', 'VALE3'), ('ITUB4.SA', 'ITUB4'), ('BBDC4.SA', 'BBDC4')]:
               try:
                   url = f'https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?interval=1d&range=2d'
                   req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
@@ -50,22 +48,52 @@ jobs:
                   preco = float(meta['regularMarketPrice'])
                   fech_ant = float(meta['chartPreviousClose'])
                   pct = ((preco - fech_ant) / fech_ant) * 100 if fech_ant else 0
-                  dados['itens'].append({
+                  dados_cot['itens'].append({
                       'nome': nome,
                       'valor': round(preco, 2),
                       'pct': round(pct, 2),
                       'casas': 2
                   })
-              except Exception as e:
+              except Exception:
                   pass
 
           with open('cotacoes.json', 'w', encoding='utf-8') as f:
-              json.dump(dados, f, ensure_ascii=False, indent=2)
+              json.dump(dados_cot, f, ensure_ascii=False, indent=2)
+
+          # --- 2. CLIMA BRASIL ---
+          locais = [
+              ('SUDESTE',      'São Paulo',      -23.5505, -46.6333),
+              ('SUDESTE',      'Rio de Janeiro', -22.9068, -43.1729),
+              ('CENTRO-OESTE', 'Brasília',       -15.7942, -47.8822),
+              ('NORDESTE',     'Salvador',       -12.9714, -38.5014),
+              ('NORTE',        'Manaus',         -3.1190,  -60.0217),
+              ('SUL',          'Porto Alegre',   -30.0346, -51.2177)
+          ]
+
+          dados_clima = {'atualizado': agora_str, 'cidades': []}
+          for regiao, cidade, lat, lon in locais:
+              try:
+                  url = f'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current_weather=true'
+                  req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+                  res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+                  cw = res.get('current_weather', {})
+                  if 'temperature' in cw:
+                      dados_clima['cidades'].append({
+                          'regiao': regiao,
+                          'cidade': cidade,
+                          'temp': round(float(cw['temperature'])),
+                          'codigo': int(cw.get('weathercode', 0))
+                      })
+              except Exception:
+                  pass
+
+          with open('clima.json', 'w', encoding='utf-8') as f:
+              json.dump(dados_clima, f, ensure_ascii=False, indent=2)
           "
 
       - name: Salvar no repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add cotacoes.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Atualiza cotacoes" && git push)
+          git add cotacoes.json clima.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Atualiza cotacoes e clima" && git push)
