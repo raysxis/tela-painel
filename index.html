@@ -8,7 +8,7 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
       width: 100%; height: 100%;
-      background: linear-gradient(90deg, #060b14 0%, #0d1626 50%, #060b14 100%);
+      background: #060b14;
       color: #ffffff;
       font-family: Arial, Helvetica, sans-serif;
       overflow: hidden;
@@ -16,7 +16,7 @@
       flex-direction: column;
     }
     .header-bar {
-      height: 32px;
+      height: 30px;
       padding: 0 14px;
       background: linear-gradient(90deg, #0b192c 0%, #122844 50%, #0b192c 100%);
       border-bottom: 1px solid rgba(56, 189, 248, 0.35);
@@ -37,11 +37,11 @@
       letter-spacing: 1.2px; text-transform: uppercase; color: #e2e8f0;
     }
     .status-area {
-      display: flex; align-items: center; gap: 12px;
+      display: flex; align-items: center; gap: 10px;
       font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
       color: #94a3b8; text-transform: uppercase;
     }
-    .live-badge { display: flex; align-items: center; gap: 6px; color: #38bdf8; }
+    .live-badge { display: flex; align-items: center; gap: 5px; color: #38bdf8; }
     .live-dot {
       width: 7px; height: 7px; border-radius: 50%;
       background-color: #00e676; box-shadow: 0 0 8px #00e676;
@@ -63,10 +63,9 @@
     .preco { color: #ffffff; }
     .alta { color: #00e676; }
     .baixa { color: #ff5252; }
-    .aviso { color: #facc15; font-size: 18px; }
     .sep { color: #334155; font-size: 20px; }
     @keyframes rolar {
-      0% { transform: translateX(0%); }
+      0%   { transform: translateX(0%); }
       100% { transform: translateX(-50%); }
     }
   </style>
@@ -99,6 +98,14 @@
   </div>
 
   <script>
+    function formatarHoraLocal() {
+      var d = new Date();
+      var h = ('0' + d.getHours()).slice(-2);
+      var m = ('0' + d.getMinutes()).slice(-2);
+      var s = ('0' + d.getSeconds()).slice(-2);
+      return h + ':' + m + ':' + s;
+    }
+
     function formatarItem(it) {
       var casas = typeof it.casas === 'number' ? it.casas : 2;
       var v = Number(it.valor);
@@ -115,7 +122,7 @@
              '</div>';
     }
 
-    function carregarJson() {
+    function carregarCotacoes() {
       var xhr = new XMLHttpRequest();
       xhr.open('GET', 'cotacoes.json?_=' + new Date().getTime(), true);
       xhr.onreadystatechange = function () {
@@ -129,9 +136,10 @@
               }
               document.getElementById('g1').innerHTML = linha;
               document.getElementById('g2').innerHTML = linha;
-              if (dados.atualizado) {
-                document.getElementById('ultima-att').innerHTML = 'ATT ' + dados.atualizado;
-              }
+            }
+            var elAtt = document.getElementById('ultima-att');
+            if (elAtt) {
+              elAtt.innerHTML = 'ATT ' + (dados.atualizado ? dados.atualizado : formatarHoraLocal());
             }
           } catch (e) {}
         }
@@ -139,8 +147,8 @@
       xhr.send();
     }
 
-    carregarJson();
-    setInterval(carregarJson, 60000);
+    carregarCotacoes();
+    setInterval(carregarCotacoes, 120000);
   </script>
 </body>
 </html>
