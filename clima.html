@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Widget Clima LED</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #060b14;
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-bar {
+      height: 30px;
+      padding: 0 14px;
+      background: linear-gradient(90deg, #091a32 0%, #102e54 50%, #091a32 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon svg {
+      width: 11px;
+      height: 11px;
+      fill: #04101f;
+    }
+
+    .brand-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #f1f5f9;
+    }
+
+    .status-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #38bdf8;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    .ticker-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      background: radial-gradient(circle at 50% 50%, #0b1526 0%, #050911 100%);
+    }
+
+    .trilho {
+      display: inline-flex;
+      align-items: center;
+      animation: rolar 42s linear infinite;
+      will-change: transform;
+    }
+
+    .grupo {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      margin: 0 10px;
+      border-radius: 8px;
+      background: rgba(15, 29, 51, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .icone-clima {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icone-clima svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .info-local {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .regiao {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+
+    .cidade {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .temp {
+      font-size: 22px;
+      font-weight: 800;
+      padding: 0 4px;
+    }
+
+    .temp-quente { color: #fb923c; }
+    .temp-ameno  { color: #38bdf8; }
+    .temp-frio   { color: #60a5fa; }
+
+    .condicao {
+      font-size: 16px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    @keyframes rolar {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v3m0 16v3M4.22 4.22l2.12 2.12m11.32 11.32 2.12 2.12M1 12h3m16 0h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" stroke="#04101f" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="brand-title">Previsão &amp; Temperatura — Brasil</span>
+    </div>
+
+    <div class="status-area">
+      <span id="ultima-att">CARREGANDO...</span>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        <span>Clima</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker-area">
+    <div class="trilho">
+      <div class="grupo" id="g1"></div>
+      <div class="grupo" id="g2"></div>
+    </div>
+  </div>
+
+  <script>
+    var ICONE_SOL = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#facc15"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" stroke="#facc15" stroke-width="2" stroke-linecap="round"/></svg>';
+    var ICONE_PARCIAL = '<svg viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="9.5" r="4" fill="#facc15"/><path d="M9.5 3v1.5M4.9 4.9l1.1 1.1M3 9.5h1.5" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 19h9a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 12.2 3.5 3.5 0 0 0 7.5 19z" fill="#cbd5e1"/></svg>';
+    var ICONE_NUBLADO = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 19h10a4.5 4.5 0 0 0 .45-8.98A6 6 0 0 0 5.8 11.4 4 4 0 0 0 7 19z" fill="#94a3b8"/></svg>';
+    var ICONE_CHUVA = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 15h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 8.2 3.5 3.5 0 0 0 7 15z" fill="#94a3b8"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>';
+    var ICONE_RAIO = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 14.5h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 7.7 3.5 3.5 0 0 0 7 14.5z" fill="#64748b"/><path d="M13 13l-2.5 4.5h2.5L11.5 22l4.5-5.5h-2.5L13 13z" fill="#facc15"/></svg>';
+
+    function infoClima(codigo) {
+      var c = Number(codigo);
+      if (c === 0) return { texto: 'Sol / Limpo', icone: ICONE_SOL };
+      if (c === 1 || c === 2) return { texto: 'Parc. Nublado', icone: ICONE_PARCIAL };
+      if (c === 3) return { texto: 'Nublado', icone: ICONE_NUBLADO };
+      if (c === 45 || c === 48) return { texto: 'Neblina', icone: ICONE_NUBLADO };
+      if (c >= 51 && c <= 57) return { texto: 'Garoa', icone: ICONE_CHUVA };
+      if (c >= 61 && c <= 67) return { texto: 'Chuva', icone: ICONE_CHUVA };
+      if (c >= 80 && c <= 82) return { texto: 'Pancadas', icone: ICONE_CHUVA };
+      if (c >= 95) return { texto: 'Tempestade', icone: ICONE_RAIO };
+      return { texto: 'Variável', icone: ICONE_PARCIAL };
+    }
+
+    function classeTemp(t) {
+      if (t >= 28) return 'temp-quente';
+      if (t <= 16) return 'temp-frio';
+      return 'temp-ameno';
+    }
+
+    function montarCard(c) {
+      var t = Number(c.temp);
+      var meta = infoClima(c.codigo);
+      return '<div class="card">' +
+               '<span class="icone-clima">' + meta.icone + '</span>' +
+               '<div class="info-local">' +
+                 '<span class="regiao">' + c.regiao + '</span>' +
+                 '<span class="cidade">' + c.cidade + '</span>' +
+                 '<span class="temp ' + classeTemp(t) + '">' + t + '°C</span>' +
+                 '<span class="condicao">' + meta.texto + '</span>' +
+               '</div>' +
+             '</div>';
+    }
+
+    function carregarClima() {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', 'clima.json?_=' + new Date().getTime(), true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            var dados = JSON.parse(xhr.responseText);
+            if (dados.cidades && dados.cidades.length > 0) {
+              var html = '';
+              for (var i = 0; i < dados.cidades.length; i++) {
+                html += montarCard(dados.cidades[i]);
+              }
+              document.getElementById('g1').innerHTML = html;
+              document.getElementById('g2').innerHTML = html;
+              if (dados.atualizado) {
+                document.getElementById('ultima-att').innerHTML = 'ATT ' + dados.atualizado;
+              }
+            }
+          } catch (e) {}
+        }
+      };
+      xhr.send();
+    }
+
+    carregarClima();
+    setInterval(carregarClima, 60000);
+  </script>
+</body>
+</html>
