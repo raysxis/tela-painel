@@ -16,49 +16,98 @@ jobs:
 
       - name: Buscar cotacoes e clima
         run: |
-          python3 -c "
-          import urllib.request, json, datetime
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, json, datetime, os
           from zoneinfo import ZoneInfo
 
           fuso_br = ZoneInfo('America/Sao_Paulo')
           agora_str = datetime.datetime.now(fuso_br).strftime('%H:%M:%S')
 
+          def buscar_json(url):
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+              return json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+
           # --- 1. COTACOES ---
-          dados_cot = {'atualizado': agora_str, 'itens': []}
+          # Se uma fonte falhar, mantém o último valor salvo para não deixar o painel vazio.
           try:
-              req = urllib.request.Request('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL', headers={'User-Agent': 'Mozilla/5.0'})
-              res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
-              for chave, nome, casas in [('USDBRL', 'DÓLAR', 2), ('EURBRL', 'EURO', 2), ('BTCBRL', 'BITCOIN', 0)]:
-                  if chave in res:
-                      dados_cot['itens'].append({
-                          'nome': nome,
-                          'valor': round(float(res[chave]['bid']), casas),
-                          'pct': round(float(res[chave]['pctChange']), 2),
-                          'casas': casas
-                      })
+              with open('cotacoes.json', encoding='utf-8') as f:
+                  anteriores = json.load(f)
           except Exception:
-              pass
+              anteriores = {'itens': []}
 
-          for ticker, nome in [('PETR4.SA', 'PETR4'), ('VALE3.SA', 'VALE3'), ('ITUB4.SA', 'ITUB4'), ('BBDC4.SA', 'BBDC4')]:
+          mapa_anterior = {i.get('nome'): i for i in anteriores.get('itens', [])}
+          itens = []
+
+          def adicionar(nome, valor, pct, casas=2, prefixo='R$ '):
+              itens.append({
+                  'nome': nome,
+                  'valor': round(float(valor), casas),
+                  'pct': round(float(pct), 2),
+                  'casas': casas,
+                  'prefixo': prefixo
+              })
+
+          # Câmbio e cripto em reais pela AwesomeAPI.
+          try:
+              res = buscar_json('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL,ETH-BRL')
+              for chave, nome, casas in [
+                  ('USDBRL', 'DÓLAR', 2),
+                  ('EURBRL', 'EURO', 2),
+                  ('BTCBRL', 'BITCOIN', 0),
+                  ('ETHBRL', 'ETHEREUM', 0)
+              ]:
+                  if chave in res:
+                      adicionar(nome, res[chave]['bid'], res[chave]['pctChange'], casas, 'R$ ')
+          except Exception as e:
+              print('Falha na AwesomeAPI:', e)
+
+          # Principais ações brasileiras.
+          for ticker, nome in [
+              ('PETR4.SA', 'PETR4'),
+              ('VALE3.SA', 'VALE3'),
+              ('ITUB4.SA', 'ITUB4'),
+              ('BBDC4.SA', 'BBDC4')
+          ]:
               try:
-                  url = f'https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?interval=1d&range=2d'
-                  req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                  res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
-                  meta = res['chart']['result'][0]['meta']
+                  url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + urllib.parse.quote(ticker, safe='') + '?interval=1d&range=2d'
+                  meta = buscar_json(url)['chart']['result'][0]['meta']
                   preco = float(meta['regularMarketPrice'])
-                  fech_ant = float(meta['chartPreviousClose'])
-                  pct = ((preco - fech_ant) / fech_ant) * 100 if fech_ant else 0
-                  dados_cot['itens'].append({
-                      'nome': nome,
-                      'valor': round(preco, 2),
-                      'pct': round(pct, 2),
-                      'casas': 2
-                  })
-              except Exception:
-                  pass
+                  fechamento = float(meta.get('chartPreviousClose') or meta.get('previousClose') or preco)
+                  pct = ((preco - fechamento) / fechamento) * 100 if fechamento else 0
+                  adicionar(nome, preco, pct, 2, 'R$ ')
+              except Exception as e:
+                  print('Falha ao buscar', ticker, e)
 
-          with open('cotacoes.json', 'w', encoding='utf-8') as f:
-              json.dump(dados_cot, f, ensure_ascii=False, indent=2)
+          # Índices globais e commodities. Índices são exibidos em pontos, sem símbolo monetário.
+          for ticker, nome, casas, prefixo in [
+              ('^BVSP', 'IBOVESPA', 0, ''),
+              ('^GSPC', 'S&P 500', 2, ''),
+              ('^IXIC', 'NASDAQ', 0, ''),
+              ('^DJI', 'DOW JONES', 0, ''),
+              ('GC=F', 'OURO', 2, 'US$ '),
+              ('BZ=F', 'PETRÓLEO BRENT', 2, 'US$ ')
+          ]:
+              try:
+                  url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + urllib.parse.quote(ticker, safe='') + '?interval=1d&range=2d'
+                  meta = buscar_json(url)['chart']['result'][0]['meta']
+                  preco = float(meta['regularMarketPrice'])
+                  fechamento = float(meta.get('chartPreviousClose') or meta.get('previousClose') or preco)
+                  pct = ((preco - fechamento) / fechamento) * 100 if fechamento else 0
+                  adicionar(nome, preco, pct, casas, prefixo)
+              except Exception as e:
+                  print('Falha ao buscar', ticker, e)
+
+          # Mantém os últimos valores dos ativos cuja fonte falhou nesta execução.
+          nomes_novos = {i['nome'] for i in itens}
+          for nome, item in mapa_anterior.items():
+              if nome not in nomes_novos:
+                  itens.append(item)
+
+          if itens:
+              with open('cotacoes.json', 'w', encoding='utf-8') as f:
+                  json.dump({'atualizado': agora_str, 'itens': itens}, f, ensure_ascii=False, indent=2)
+          else:
+              print('Nenhuma cotação nova; arquivo anterior preservado.')
 
           # --- 2. CLIMA BRASIL ---
           locais = [
@@ -84,12 +133,16 @@ jobs:
                           'temp': round(float(cw['temperature'])),
                           'codigo': int(cw.get('weathercode', 0))
                       })
-              except Exception:
-                  pass
+              except Exception as e:
+                  print('Falha no clima de', cidade, e)
 
-          with open('clima.json', 'w', encoding='utf-8') as f:
-              json.dump(dados_clima, f, ensure_ascii=False, indent=2)
-          "
+          # Se a API do clima falhar por completo, não apaga o último clima publicado.
+          if dados_clima['cidades']:
+              with open('clima.json', 'w', encoding='utf-8') as f:
+                  json.dump(dados_clima, f, ensure_ascii=False, indent=2)
+          else:
+              print('Nenhum dado de clima recebido; clima.json preservado.')
+          PY
 
       - name: Salvar no repositorio
         run: |
