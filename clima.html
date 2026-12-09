@@ -36,12 +36,11 @@
       font-size: 11px; font-weight: 700;
       letter-spacing: 1.2px; text-transform: uppercase; color: #f1f5f9;
     }
-    .status-area {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
-      color: #94a3b8; text-transform: uppercase;
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      color: #38bdf8; text-transform: uppercase;
     }
-    .live-badge { display: flex; align-items: center; gap: 5px; color: #38bdf8; }
     .live-dot {
       width: 7px; height: 7px; border-radius: 50%;
       background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8;
@@ -99,12 +98,9 @@
       <span class="brand-title">Previsão &amp; Temperatura — Brasil</span>
     </div>
 
-    <div class="status-area">
-      <span id="ultima-att">CARREGANDO...</span>
-      <div class="live-badge">
-        <span class="live-dot"></span>
-        <span>Clima</span>
-      </div>
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      <span>Clima</span>
     </div>
   </div>
 
@@ -121,14 +117,6 @@
     var ICONE_NUBLADO = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 19h10a4.5 4.5 0 0 0 .45-8.98A6 6 0 0 0 5.8 11.4 4 4 0 0 0 7 19z" fill="#94a3b8"/></svg>';
     var ICONE_CHUVA = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 15h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 8.2 3.5 3.5 0 0 0 7 15z" fill="#94a3b8"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>';
     var ICONE_RAIO = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 14.5h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 7.7 3.5 3.5 0 0 0 7 14.5z" fill="#64748b"/><path d="M13 13l-2.5 4.5h2.5L11.5 22l4.5-5.5h-2.5L13 13z" fill="#facc15"/></svg>';
-
-    function formatarHoraLocal() {
-      var d = new Date();
-      var h = ('0' + d.getHours()).slice(-2);
-      var m = ('0' + d.getMinutes()).slice(-2);
-      var s = ('0' + d.getSeconds()).slice(-2);
-      return h + ':' + m + ':' + s;
-    }
 
     function infoClima(codigo) {
       var c = Number(codigo);
@@ -177,10 +165,6 @@
               }
               document.getElementById('g1').innerHTML = html;
               document.getElementById('g2').innerHTML = html;
-            }
-            var elAtt = document.getElementById('ultima-att');
-            if (elAtt) {
-              elAtt.innerHTML = 'ATT ' + (dados.atualizado ? dados.atualizado : formatarHoraLocal());
             }
           } catch (e) {}
         }
