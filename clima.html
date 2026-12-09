@@ -194,7 +194,7 @@
     </div>
 
     <div class="status-area">
-      <span id="ultima-att">CARREGANDO...</span>
+      <span id="ultima-att">SEM DADOS</span>
       <div class="live-badge">
         <span class="live-dot"></span>
         <span>Clima</span>
@@ -216,6 +216,15 @@
     var ICONE_CHUVA = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 15h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 8.2 3.5 3.5 0 0 0 7 15z" fill="#94a3b8"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>';
     var ICONE_RAIO = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 14.5h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.3 7.7 3.5 3.5 0 0 0 7 14.5z" fill="#64748b"/><path d="M13 13l-2.5 4.5h2.5L11.5 22l4.5-5.5h-2.5L13 13z" fill="#facc15"/></svg>';
 
+    var LOCAIS_PADRAO = [
+      { regiao: 'SUDESTE',      cidade: 'São Paulo',      lat: -23.5505, lon: -46.6333, temp: null, codigo: 0 },
+      { regiao: 'SUDESTE',      cidade: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729, temp: null, codigo: 0 },
+      { regiao: 'CENTRO-OESTE', cidade: 'Brasília',       lat: -15.7942, lon: -47.8822, temp: null, codigo: 0 },
+      { regiao: 'NORDESTE',     cidade: 'Salvador',       lat: -12.9714, lon: -38.5014, temp: null, codigo: 0 },
+      { regiao: 'NORTE',        cidade: 'Manaus',         lat: -3.1190,  lon: -60.0217, temp: null, codigo: 0 },
+      { regiao: 'SUL',          cidade: 'Porto Alegre',   lat: -30.0346, lon: -51.2177, temp: null, codigo: 0 }
+    ];
+
     function infoClima(codigo) {
       var c = Number(codigo);
       if (c === 0) return { texto: 'Sol / Limpo', icone: ICONE_SOL };
@@ -236,45 +245,109 @@
     }
 
     function montarCard(c) {
-      var t = Number(c.temp);
+      var temTemp = c.temp !== null && c.temp !== undefined && !isNaN(Number(c.temp));
+      var t = temTemp ? Math.round(Number(c.temp)) : '--';
       var meta = infoClima(c.codigo);
+      var clsTemp = temTemp ? classeTemp(t) : 'temp-ameno';
+      var txtCond = temTemp ? meta.texto : 'Aguardando JSON';
+
       return '<div class="card">' +
                '<span class="icone-clima">' + meta.icone + '</span>' +
                '<div class="info-local">' +
                  '<span class="regiao">' + c.regiao + '</span>' +
                  '<span class="cidade">' + c.cidade + '</span>' +
-                 '<span class="temp ' + classeTemp(t) + '">' + t + '°C</span>' +
-                 '<span class="condicao">' + meta.texto + '</span>' +
+                 '<span class="temp ' + clsTemp + '">' + t + '°C</span>' +
+                 '<span class="condicao">' + txtCond + '</span>' +
                '</div>' +
              '</div>';
     }
 
-    function carregarClima() {
+    function desenharLista(lista, attTexto) {
+      var html = '';
+      for (var i = 0; i < lista.length; i++) {
+        html += montarCard(lista[i]);
+      }
+      var g1 = document.getElementById('g1');
+      var g2 = document.getElementById('g2');
+      if (g1 && g2) {
+        g1.innerHTML = html;
+        g2.innerHTML = html;
+      }
+      var elAtt = document.getElementById('ultima-att');
+      if (elAtt && attTexto) {
+        elAtt.innerHTML = 'ATT ' + attTexto;
+      }
+    }
+
+    function buscarDiretoOpenMeteo() {
+      var cidadesAtualizadas = [];
+      var prontas = 0;
+
+      for (var i = 0; i < LOCAIS_PADRAO.length; i++) {
+        (function(loc) {
+          var xhr = new XMLHttpRequest();
+          var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon + '&current_weather=true&_=' + new Date().getTime();
+          xhr.open('GET', url, true);
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4) {
+              prontas++;
+              if (xhr.status === 200) {
+                try {
+                  var d = JSON.parse(xhr.responseText);
+                  if (d.current_weather && typeof d.current_weather.temperature !== 'undefined') {
+                    cidadesAtualizadas.push({
+                      regiao: loc.regiao,
+                      cidade: loc.cidade,
+                      temp: d.current_weather.temperature,
+                      codigo: d.current_weather.weathercode || 0
+                    });
+                  }
+                } catch (e) {}
+              }
+              if (prontas === LOCAIS_PADRAO.length && cidadesAtualizadas.length > 0) {
+                var agora = new Date();
+                var h = ('0' + agora.getHours()).slice(-2);
+                var m = ('0' + agora.getMinutes()).slice(-2);
+                var s = ('0' + agora.getSeconds()).slice(-2);
+                desenharLista(cidadesAtualizadas, h + ':' + m + ':' + s + ' (DIR)');
+              }
+            }
+          };
+          xhr.send();
+        })(LOCAIS_PADRAO[i]);
+      }
+    }
+
+    function carregarClimaJson() {
       var xhr = new XMLHttpRequest();
       xhr.open('GET', 'clima.json?_=' + new Date().getTime(), true);
       xhr.onreadystatechange = function () {
-        if (xhr.readyState === 4 && xhr.status === 200) {
-          try {
-            var dados = JSON.parse(xhr.responseText);
-            if (dados.cidades && dados.cidades.length > 0) {
-              var html = '';
-              for (var i = 0; i < dados.cidades.length; i++) {
-                html += montarCard(dados.cidades[i]);
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            try {
+              var dados = JSON.parse(xhr.responseText);
+              if (dados.cidades && dados.cidades.length > 0) {
+                desenharLista(dados.cidades, dados.atualizado || 'OK');
+              } else {
+                desenharLista(LOCAIS_PADRAO, 'JSON VAZIO');
+                buscarDiretoOpenMeteo();
               }
-              document.getElementById('g1').innerHTML = html;
-              document.getElementById('g2').innerHTML = html;
-              if (dados.atualizado) {
-                document.getElementById('ultima-att').innerHTML = 'ATT ' + dados.atualizado;
-              }
+            } catch (e) {
+              desenharLista(LOCAIS_PADRAO, 'ERRO JSON');
+              buscarDiretoOpenMeteo();
             }
-          } catch (e) {}
+          } else {
+            desenharLista(LOCAIS_PADRAO, 'HTTP ' + xhr.status);
+            buscarDiretoOpenMeteo();
+          }
         }
       };
       xhr.send();
     }
 
-    carregarClima();
-    setInterval(carregarClima, 60000);
+    desenharLista(LOCAIS_PADRAO, 'CARREGANDO...');
+    carregarClimaJson();
+    setInterval(carregarClimaJson, 60000);
   </script>
 </body>
 </html>
