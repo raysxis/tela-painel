@@ -1,28 +1,28 @@
 {
-  "atualizado": "11:07:41",
+  "atualizado": "11:15:02",
   "itens": [
     {
       "nome": "PETR4",
-      "valor": 40.81,
-      "pct": -3.25,
+      "valor": 41.03,
+      "pct": -2.73,
       "casas": 2
     },
     {
       "nome": "VALE3",
-      "valor": 58.52,
-      "pct": 0.36,
+      "valor": 58.55,
+      "pct": 0.41,
       "casas": 2
     },
     {
       "nome": "ITUB4",
-      "valor": 39.06,
-      "pct": -1.83,
+      "valor": 39.11,
+      "pct": -1.71,
       "casas": 2
     },
     {
       "nome": "BBDC4",
-      "valor": 14.05,
-      "pct": 0.0,
+      "valor": 14.08,
+      "pct": 0.21,
       "casas": 2
     }
   ]
