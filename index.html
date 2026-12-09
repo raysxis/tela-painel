@@ -36,12 +36,11 @@
       font-size: 11px; font-weight: 700;
       letter-spacing: 1.2px; text-transform: uppercase; color: #e2e8f0;
     }
-    .status-area {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
-      color: #94a3b8; text-transform: uppercase;
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      color: #38bdf8; text-transform: uppercase;
     }
-    .live-badge { display: flex; align-items: center; gap: 5px; color: #38bdf8; }
     .live-dot {
       width: 7px; height: 7px; border-radius: 50%;
       background-color: #00e676; box-shadow: 0 0 8px #00e676;
@@ -81,12 +80,9 @@
       <span class="brand-title">Mercado &amp; Câmbio</span>
     </div>
 
-    <div class="status-area">
-      <span id="ultima-att">CARREGANDO...</span>
-      <div class="live-badge">
-        <span class="live-dot"></span>
-        <span>Tempo Real</span>
-      </div>
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      <span>Tempo Real</span>
     </div>
   </div>
 
@@ -98,14 +94,6 @@
   </div>
 
   <script>
-    function formatarHoraLocal() {
-      var d = new Date();
-      var h = ('0' + d.getHours()).slice(-2);
-      var m = ('0' + d.getMinutes()).slice(-2);
-      var s = ('0' + d.getSeconds()).slice(-2);
-      return h + ':' + m + ':' + s;
-    }
-
     function formatarItem(it) {
       var casas = typeof it.casas === 'number' ? it.casas : 2;
       var v = Number(it.valor);
@@ -136,10 +124,6 @@
               }
               document.getElementById('g1').innerHTML = linha;
               document.getElementById('g2').innerHTML = linha;
-            }
-            var elAtt = document.getElementById('ultima-att');
-            if (elAtt) {
-              elAtt.innerHTML = 'ATT ' + (dados.atualizado ? dados.atualizado : formatarHoraLocal());
             }
           } catch (e) {}
         }
