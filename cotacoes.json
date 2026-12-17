@@ -1,5 +1,5 @@
 {
-  "atualizado": "19:11:12",
+  "atualizado": "23:20:02",
   "itens": [
     {
       "nome": "PETR4",
@@ -59,15 +59,15 @@
     },
     {
       "nome": "OURO",
-      "valor": 3676.5,
-      "pct": -1.65,
+      "valor": 3696.7,
+      "pct": -1.11,
       "casas": 2,
       "prefixo": "US$ "
     },
     {
       "nome": "PETRÓLEO BRENT",
-      "valor": 84.89,
-      "pct": 2.07,
+      "valor": 85.53,
+      "pct": 2.84,
       "casas": 2,
       "prefixo": "US$ "
     }
