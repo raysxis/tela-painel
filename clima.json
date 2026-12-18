@@ -1,23 +1,23 @@
 {
-  "atualizado": "20:07:32",
+  "atualizado": "23:09:32",
   "cidades": [
     {
       "regiao": "SUDESTE",
       "cidade": "São Paulo",
-      "temp": 21,
+      "temp": 19,
       "codigo": 3
     },
     {
       "regiao": "SUDESTE",
       "cidade": "Rio de Janeiro",
-      "temp": 23,
+      "temp": 22,
       "codigo": 3
     },
     {
       "regiao": "CENTRO-OESTE",
       "cidade": "Brasília",
       "temp": 22,
-      "codigo": 3
+      "codigo": 2
     },
     {
       "regiao": "NORDESTE",
@@ -34,7 +34,7 @@
     {
       "regiao": "SUL",
       "cidade": "Porto Alegre",
-      "temp": 24,
+      "temp": 22,
       "codigo": 0
     }
   ]
