@@ -1,40 +1,40 @@
 {
-  "atualizado": "09:56:37",
+  "atualizado": "14:24:58",
   "cidades": [
     {
       "regiao": "SUDESTE",
       "cidade": "São Paulo",
-      "temp": 25,
-      "codigo": 51
+      "temp": 23,
+      "codigo": 80
     },
     {
       "regiao": "SUDESTE",
       "cidade": "Rio de Janeiro",
-      "temp": 30,
-      "codigo": 1
+      "temp": 32,
+      "codigo": 51
     },
     {
       "regiao": "CENTRO-OESTE",
       "cidade": "Brasília",
-      "temp": 26,
-      "codigo": 0
+      "temp": 28,
+      "codigo": 51
     },
     {
       "regiao": "NORDESTE",
       "cidade": "Salvador",
-      "temp": 29,
+      "temp": 30,
       "codigo": 0
     },
     {
       "regiao": "NORTE",
       "cidade": "Manaus",
-      "temp": 27,
+      "temp": 29,
       "codigo": 51
     },
     {
       "regiao": "SUL",
       "cidade": "Porto Alegre",
-      "temp": 23,
+      "temp": 27,
       "codigo": 51
     }
   ]
