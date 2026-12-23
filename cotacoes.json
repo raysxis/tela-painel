@@ -1,38 +1,38 @@
 {
-  "atualizado": "03:39:45",
+  "atualizado": "11:18:49",
   "itens": [
     {
       "nome": "PETR4",
-      "valor": 40.8,
-      "pct": 0.27,
+      "valor": 40.56,
+      "pct": -2.43,
       "casas": 2,
       "prefixo": "R$ "
     },
     {
       "nome": "VALE3",
-      "valor": 54.94,
-      "pct": -0.15,
+      "valor": 55.16,
+      "pct": -1.06,
       "casas": 2,
       "prefixo": "R$ "
     },
     {
       "nome": "ITUB4",
-      "valor": 38.86,
-      "pct": 1.22,
+      "valor": 38.88,
+      "pct": -0.74,
       "casas": 2,
       "prefixo": "R$ "
     },
     {
       "nome": "BBDC4",
-      "valor": 14.06,
-      "pct": -0.99,
+      "valor": 14.12,
+      "pct": -0.56,
       "casas": 2,
       "prefixo": "R$ "
     },
     {
       "nome": "IBOVESPA",
-      "valor": 165945.0,
-      "pct": 0.54,
+      "valor": 165730.0,
+      "pct": -0.99,
       "casas": 0,
       "prefixo": ""
     },
@@ -59,15 +59,15 @@
     },
     {
       "nome": "OURO",
-      "valor": 3605.2,
-      "pct": -0.06,
+      "valor": 3595.9,
+      "pct": -0.32,
       "casas": 2,
       "prefixo": "US$ "
     },
     {
       "nome": "PETRÓLEO BRENT",
-      "valor": 90.49,
-      "pct": -3.63,
+      "valor": 88.66,
+      "pct": -5.58,
       "casas": 2,
       "prefixo": "US$ "
     }
