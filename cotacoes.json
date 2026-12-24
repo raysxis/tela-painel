@@ -1,5 +1,5 @@
 {
-  "atualizado": "14:57:08",
+  "atualizado": "19:22:46",
   "itens": [
     {
       "nome": "PETR4",
@@ -38,36 +38,36 @@
     },
     {
       "nome": "S&P 500",
-      "valor": 7424.68,
-      "pct": 1.46,
+      "valor": 7430.93,
+      "pct": 1.54,
       "casas": 2,
       "prefixo": ""
     },
     {
       "nome": "NASDAQ",
-      "valor": 25160.0,
-      "pct": 1.67,
+      "valor": 25187.0,
+      "pct": 1.78,
       "casas": 0,
       "prefixo": ""
     },
     {
       "nome": "DOW JONES",
-      "valor": 50519.0,
-      "pct": 1.48,
+      "valor": 50539.0,
+      "pct": 1.52,
       "casas": 0,
       "prefixo": ""
     },
     {
       "nome": "OURO",
-      "valor": 3647.0,
+      "valor": 3646.7,
       "pct": 0.78,
       "casas": 2,
       "prefixo": "US$ "
     },
     {
       "nome": "PETRÓLEO BRENT",
-      "valor": 87.99,
-      "pct": -2.93,
+      "valor": 88.22,
+      "pct": -2.68,
       "casas": 2,
       "prefixo": "US$ "
     }
