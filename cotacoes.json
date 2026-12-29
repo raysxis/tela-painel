@@ -1,73 +1,73 @@
 {
-  "atualizado": "15:28:20",
+  "atualizado": "20:50:42",
   "itens": [
     {
       "nome": "PETR4",
-      "valor": 42.17,
-      "pct": 2.75,
+      "valor": 42.11,
+      "pct": 2.61,
       "casas": 2,
       "prefixo": "R$ "
     },
     {
       "nome": "VALE3",
-      "valor": 54.85,
-      "pct": -0.45,
+      "valor": 54.84,
+      "pct": -0.47,
       "casas": 2,
       "prefixo": "R$ "
     },
     {
       "nome": "ITUB4",
-      "valor": 39.33,
-      "pct": 0.25,
+      "valor": 39.32,
+      "pct": 0.23,
       "casas": 2,
       "prefixo": "R$ "
     },
     {
       "nome": "BBDC4",
-      "valor": 14.0,
-      "pct": -1.55,
+      "valor": 14.02,
+      "pct": -1.41,
       "casas": 2,
       "prefixo": "R$ "
     },
     {
       "nome": "IBOVESPA",
-      "valor": 168197.0,
-      "pct": 0.72,
+      "valor": 168225.0,
+      "pct": 0.74,
       "casas": 0,
       "prefixo": ""
     },
     {
       "nome": "S&P 500",
-      "valor": 7387.11,
-      "pct": -0.59,
+      "valor": 7393.4,
+      "pct": -0.51,
       "casas": 2,
       "prefixo": ""
     },
     {
       "nome": "NASDAQ",
-      "valor": 24944.0,
-      "pct": -0.97,
+      "valor": 24936.0,
+      "pct": -1.0,
       "casas": 0,
       "prefixo": ""
     },
     {
       "nome": "DOW JONES",
-      "valor": 50405.0,
-      "pct": -0.27,
+      "valor": 50456.0,
+      "pct": -0.16,
       "casas": 0,
       "prefixo": ""
     },
     {
       "nome": "OURO",
-      "valor": 3562.4,
-      "pct": -1.13,
+      "valor": 3552.3,
+      "pct": -1.41,
       "casas": 2,
       "prefixo": "US$ "
     },
     {
       "nome": "PETRÓLEO BRENT",
-      "valor": 87.45,
-      "pct": -3.0,
+      "valor": 86.81,
+      "pct": -3.7,
       "casas": 2,
       "prefixo": "US$ "
     }
