@@ -1,5 +1,5 @@
 {
-  "atualizado": "20:55:47",
+  "atualizado": "01:11:24",
   "itens": [
     {
       "nome": "PETR4",
@@ -52,22 +52,22 @@
     },
     {
       "nome": "DOW JONES",
-      "valor": 49963.0,
+      "valor": 49962.0,
       "pct": -1.03,
       "casas": 0,
       "prefixo": ""
     },
     {
       "nome": "OURO",
-      "valor": 3534.5,
-      "pct": -0.83,
+      "valor": 3580.3,
+      "pct": 0.45,
       "casas": 2,
       "prefixo": "US$ "
     },
     {
       "nome": "PETRÓLEO BRENT",
-      "valor": 85.46,
-      "pct": -4.38,
+      "valor": 86.97,
+      "pct": -2.69,
       "casas": 2,
       "prefixo": "US$ "
     }
